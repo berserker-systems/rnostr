@@ -32,6 +32,7 @@ A high-performance and scalable [nostr](https://github.com/nostr-protocol/nostr)
 - [x] NIP-45: Counting results. [experimental](#count)
 - [x] NIP-50: Keywords filter. [experimental](#search)
 - [x] NIP-70: Protected Events
+- [x] NIP-77: Negentropy syncing. [experimental](#negentropy)
 
 ### Extensions
 
@@ -60,6 +61,12 @@ Read permission changes apply to open subscriptions on their next event delivery
 Blocked connections close with WebSocket policy code 1008. Clients needing
 authentication receive `CLOSED auth-required:` and can authenticate and resubscribe.
 
+#### Event policy
+
+Restrict new `EVENT` writes by kind and optional `d`-tag identifiers, after authentication and applicable rate limits. Disabled by default; see `[event_policy]` in the [config file](./rnostr.example.toml) for rules and examples. Existing events remain readable. Enabled policies advertise `limitation.restricted_writes` in NIP-11.
+
+Invalid policies prevent startup. With `--watch`, an invalid reload keeps the previous configuration and logs an error.
+
 #### Rate limiter
 
 Limit event write frequency.
@@ -76,6 +83,13 @@ When the query results are too large (millions) will trigger a slow query. `sett
 It reduces write concurrency and makes space usage significantly larger. So it is suitable for use in private or paid relay.
 
 Now we only index the content of `kind: 1` note event.
+
+#### Negentropy
+
+[NIP-77](https://github.com/nostr-protocol/nips/blob/master/77.md) lets clients and
+the relay identify missing events without transferring the whole matching set.
+`NEG-OPEN` follows the same `[auth.req]` permissions and `[limitation]` checks as
+`REQ`. An explicit filter `limit` is rejected with `NEG-ERR`.
 
 ## Usage
 
